@@ -134,7 +134,8 @@ export function Summary({
       )}
       {converted && !isDemo && rates?.updatedAt && (
         <p className="col-span-2 text-xs text-muted-foreground sm:col-span-3">
-          FX estimates: Frankfurter, {new Date(rates.updatedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
+          FX estimates: {rates.provider ?? 'Frankfurter'},{' '}
+          {new Date(rates.updatedAt).toLocaleDateString('en-US', { timeZone: 'UTC' })}
           {rates.stale && ' (saved rates)'}
         </p>
       )}
