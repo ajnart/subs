@@ -9,21 +9,21 @@ const ratesSchema = z.object({
 })
 
 // Frankfurter first; the fallback returns the same response shape and is only tried if the first fails.
-const RATE_PROVIDER_URLS = [
-  'https://api.frankfurter.dev/v1/latest?base=EUR',
-  'https://allratestoday.com/api/compat/frankfurter/latest?base=EUR',
+const RATE_PROVIDERS = [
+  { name: 'Frankfurter', url: 'https://api.frankfurter.dev/v1/latest?base=EUR' },
+  { name: 'AllRatesToday', url: 'https://allratestoday.com/api/compat/frankfurter/latest?base=EUR' },
 ]
 
 async function fetchLatestRates() {
   let lastError: unknown
-  for (const url of RATE_PROVIDER_URLS) {
+  for (const { name, url } of RATE_PROVIDERS) {
     try {
       const response = await fetch(url, {
         signal: AbortSignal.timeout(5000),
         redirect: 'error',
       })
       if (!response.ok) throw new Error(`Rate provider returned ${response.status}`)
-      return ratesSchema.parse(await response.json())
+      return { ...ratesSchema.parse(await response.json()), provider: name }
     } catch (error) {
       lastError = error
     }
@@ -48,6 +48,7 @@ export async function getRates(db: Database): Promise<ExchangeRates> {
       base: 'EUR',
       rates: { ...parsed.rates, EUR: 1 },
       updatedAt: `${parsed.date}T00:00:00.000Z`,
+      provider: parsed.provider,
       stale: false,
     }
     await setMeta(db, 'exchange_rates', JSON.stringify({ fetchedAt: Date.now(), data }))

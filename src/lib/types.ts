@@ -43,6 +43,8 @@ export interface ExchangeRates {
   rates: Record<string, number>
   updatedAt: string | null
   stale: boolean
+  /** Missing on rates cached before this field existed; those came from Frankfurter. */
+  provider?: string
 }
 
 export interface Backup extends AppData {
